@@ -1,8 +1,8 @@
 # RecruitBase ER図
 
 - 対象リリース: v1.0（MVP）
-- 最終更新日: 2026-10-06
-- 状態: レビュー中
+- 最終更新日: 2026-10-11
+- 状態: 確定
 - 対象: 業務テーブル
 
 ## 1. 目的
@@ -57,6 +57,7 @@ erDiagram
         BIGINT status_id FK
         DATE interview_date
         TEXT notes
+        INT lock_version
         TIMESTAMP created_at
         TIMESTAMP updated_at
         TIMESTAMP deleted_at
