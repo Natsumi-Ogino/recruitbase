@@ -25,3 +25,20 @@ if (applicantForm) {
         submitButton.textContent = '送信中…';
     });
 }
+
+const deleteDialog = document.querySelector('[data-delete-dialog]');
+
+if (deleteDialog) {
+    const openButton = document.querySelector('[data-delete-open]');
+    const cancelButton = deleteDialog.querySelector('[data-delete-cancel]');
+
+    openButton.addEventListener('click', () => {
+        deleteDialog.showModal();
+        cancelButton.focus();
+    });
+    cancelButton.addEventListener('click', () => {
+        deleteDialog.close();
+        openButton.focus();
+    });
+    deleteDialog.addEventListener('cancel', () => openButton.focus());
+}

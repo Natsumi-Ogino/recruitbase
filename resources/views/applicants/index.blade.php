@@ -3,6 +3,9 @@
 @section('title', '応募者一覧')
 
 @section('content')
+    @if (session('success'))
+        <div class="mb-6 rounded-xl border border-emerald-300 bg-emerald-50 p-4 text-emerald-900" role="status"><p class="font-bold">{{ session('success') }}</p></div>
+    @endif
     <header class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div><h1 class="text-3xl font-bold">応募者一覧</h1><p class="mt-2 text-slate-600">登録済みの応募者を検索・確認できます。</p></div>
         <a href="{{ route('applicants.create') }}" class="inline-flex min-h-11 items-center justify-center rounded-lg bg-[#0F766E] px-4 font-semibold text-white hover:bg-[#0B5F59] focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2">応募者を登録</a>

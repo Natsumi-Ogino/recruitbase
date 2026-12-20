@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\Applicants\DeleteApplicant;
 use App\Actions\Applicants\UpdateApplicant;
 use App\Http\Requests\ApplicantIndexRequest;
+use App\Http\Requests\DeleteApplicantRequest;
 use App\Http\Requests\StoreApplicantRequest;
 use App\Http\Requests\UpdateApplicantRequest;
 use App\Models\Applicant;
@@ -50,6 +52,14 @@ class ApplicantController extends Controller
             ->with('success', '応募者情報を更新しました。');
     }
 
+    public function destroy(DeleteApplicantRequest $request, Applicant $applicant, DeleteApplicant $deleteApplicant): RedirectResponse
+    {
+        $deleteApplicant->handle($applicant, (int) $request->validated('lock_version'));
+
+        return redirect()->route('applicants.index', $request->indexParameters())
+            ->with('success', '応募者を削除しました。');
+    }
+
     public function index(ApplicantIndexRequest $request): View|RedirectResponse
     {
         $filters = $request->filters();
@@ -92,6 +102,8 @@ class ApplicantController extends Controller
         return view('applicants.show', [
             'applicant' => $applicant->load(['jobPosition', 'status']),
             'indexParameters' => $request->indexParameters(),
+            'statuses' => Status::query()->orderBy('sort_order')->get(),
+            'interviewScheduledStatusId' => Status::query()->where('code', 'interview_scheduled')->firstOrFail()->getKey(),
         ]);
     }
 }
