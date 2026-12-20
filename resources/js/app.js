@@ -22,6 +22,6 @@ if (applicantForm) {
 
     applicantForm.addEventListener('submit', () => {
         submitButton.disabled = true;
-        submitButton.textContent = '登録中…';
+        submitButton.textContent = '送信中…';
     });
 }

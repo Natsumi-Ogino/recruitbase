@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\Applicants\UpdateApplicant;
 use App\Http\Requests\ApplicantIndexRequest;
 use App\Http\Requests\StoreApplicantRequest;
+use App\Http\Requests\UpdateApplicantRequest;
 use App\Models\Applicant;
 use App\Models\JobPosition;
 use App\Models\Status;
@@ -27,6 +29,25 @@ class ApplicantController extends Controller
 
         return redirect()->route('applicants.show', $applicant)
             ->with('success', '応募者を登録しました。');
+    }
+
+    public function edit(ApplicantIndexRequest $request, Applicant $applicant): View
+    {
+        return view('applicants.create', [
+            'applicant' => $applicant,
+            'indexParameters' => $request->indexParameters(),
+            'jobPositions' => JobPosition::query()->orderBy('sort_order')->get(),
+            'statuses' => Status::query()->orderBy('sort_order')->get(),
+            'interviewScheduledStatusId' => Status::query()->where('code', 'interview_scheduled')->firstOrFail()->getKey(),
+        ]);
+    }
+
+    public function update(UpdateApplicantRequest $request, Applicant $applicant, UpdateApplicant $updateApplicant): RedirectResponse
+    {
+        $updateApplicant->handle($applicant, $request->applicantData(), (int) $request->validated('lock_version'));
+
+        return redirect()->route('applicants.show', ['applicant' => $applicant, ...$request->indexParameters()])
+            ->with('success', '応募者情報を更新しました。');
     }
 
     public function index(ApplicantIndexRequest $request): View|RedirectResponse

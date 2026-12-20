@@ -9,6 +9,7 @@ use App\Models\User;
 use Database\Seeders\JobPositionSeeder;
 use Database\Seeders\StatusSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Routing\Middleware\ThrottleRequests;
 use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
 
@@ -19,6 +20,7 @@ class ApplicantCreationTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        $this->withoutMiddleware(ThrottleRequests::class);
         $this->seed([StatusSeeder::class, JobPositionSeeder::class]);
     }
 
