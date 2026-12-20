@@ -14,7 +14,7 @@
                 <nav class="absolute left-0 top-12 z-40 w-56 rounded-xl border border-[#DCE4E8] bg-white p-2 shadow-lg" aria-label="モバイルナビゲーション">
                     <a href="{{ route('dashboard') }}" class="block rounded-lg px-4 py-3 hover:bg-[#F1F7F6]">ダッシュボード</a>
                     <a href="{{ route('applicants.index') }}" class="block rounded-lg px-4 py-3 hover:bg-[#F1F7F6]">応募者一覧</a>
-                    <span class="block px-4 py-3 text-slate-400" aria-disabled="true">応募者を登録</span>
+                    <a href="{{ route('applicants.create') }}" class="block rounded-lg px-4 py-3 hover:bg-[#F1F7F6]">応募者を登録</a>
                 </nav>
             </details>
             <a href="{{ route('dashboard') }}" class="ml-3 text-lg font-bold text-[#0F766E] lg:hidden">RecruitBase</a>
@@ -31,8 +31,8 @@
             <a href="{{ route('dashboard') }}" class="flex h-16 items-center border-b border-[#DCE4E8] px-6 text-xl font-bold text-[#0F766E]">RecruitBase</a>
             <nav class="space-y-2 p-4" aria-label="主要ナビゲーション">
                 <a href="{{ route('dashboard') }}" @class(['block rounded-lg border-l-4 px-4 py-3 font-semibold', 'border-[#0F766E] bg-[#E7F3F1] text-[#0F766E]' => request()->routeIs('dashboard'), 'border-transparent hover:bg-[#F1F7F6]' => ! request()->routeIs('dashboard')])>ダッシュボード</a>
-                <a href="{{ route('applicants.index') }}" @class(['block rounded-lg border-l-4 px-4 py-3 font-semibold', 'border-[#0F766E] bg-[#E7F3F1] text-[#0F766E]' => request()->routeIs('applicants.*'), 'border-transparent hover:bg-[#F1F7F6]' => ! request()->routeIs('applicants.*')])>応募者一覧</a>
-                <span class="block border-l-4 border-transparent px-4 py-3 text-slate-400" aria-disabled="true">応募者を登録</span>
+                <a href="{{ route('applicants.index') }}" @class(['block rounded-lg border-l-4 px-4 py-3 font-semibold', 'border-[#0F766E] bg-[#E7F3F1] text-[#0F766E]' => request()->routeIs('applicants.index', 'applicants.show'), 'border-transparent hover:bg-[#F1F7F6]' => ! request()->routeIs('applicants.index', 'applicants.show')])>応募者一覧</a>
+                <a href="{{ route('applicants.create') }}" @class(['block rounded-lg border-l-4 px-4 py-3 font-semibold', 'border-[#0F766E] bg-[#E7F3F1] text-[#0F766E]' => request()->routeIs('applicants.create'), 'border-transparent hover:bg-[#F1F7F6]' => ! request()->routeIs('applicants.create')])>応募者を登録</a>
             </nav>
         </aside>
 

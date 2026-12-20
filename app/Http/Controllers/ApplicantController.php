@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\ApplicantIndexRequest;
+use App\Http\Requests\StoreApplicantRequest;
 use App\Models\Applicant;
 use App\Models\JobPosition;
 use App\Models\Status;
@@ -11,6 +12,23 @@ use Illuminate\Http\RedirectResponse;
 
 class ApplicantController extends Controller
 {
+    public function create(): View
+    {
+        return view('applicants.create', [
+            'jobPositions' => JobPosition::query()->orderBy('sort_order')->get(),
+            'statuses' => Status::query()->orderBy('sort_order')->get(),
+            'interviewScheduledStatusId' => Status::query()->where('code', 'interview_scheduled')->firstOrFail()->getKey(),
+        ]);
+    }
+
+    public function store(StoreApplicantRequest $request): RedirectResponse
+    {
+        $applicant = Applicant::query()->create($request->validated());
+
+        return redirect()->route('applicants.show', $applicant)
+            ->with('success', '応募者を登録しました。');
+    }
+
     public function index(ApplicantIndexRequest $request): View|RedirectResponse
     {
         $filters = $request->filters();

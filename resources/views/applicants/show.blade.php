@@ -3,6 +3,11 @@
 @section('title', $applicant->name)
 
 @section('content')
+    @if (session('success'))
+        <div class="mb-6 rounded-xl border border-emerald-300 bg-emerald-50 p-4 text-emerald-900" role="status">
+            <p class="font-bold">{{ session('success') }}</p>
+        </div>
+    @endif
     <a href="{{ route('applicants.index', $indexParameters) }}" class="font-semibold text-blue-700 hover:underline">応募者一覧へ戻る</a>
     <h1 class="mt-4 text-3xl font-bold">{{ $applicant->name }}</h1>
     <dl class="mt-6 grid gap-px overflow-hidden rounded-xl border border-[#DCE4E8] bg-[#DCE4E8] sm:grid-cols-2">
