@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\ApplicantController;
 use App\Http\Middleware\EnsureSessionIsActive;
 use Illuminate\Support\Facades\Route;
 
@@ -10,3 +11,8 @@ Route::get('/', function () {
 Route::view('/dashboard', 'dashboard')
     ->middleware(['auth', EnsureSessionIsActive::class])
     ->name('dashboard');
+
+Route::middleware(['auth', EnsureSessionIsActive::class])->group(function (): void {
+    Route::get('/applicants', [ApplicantController::class, 'index'])->name('applicants.index');
+    Route::get('/applicants/{applicant}', [ApplicantController::class, 'show'])->name('applicants.show');
+});

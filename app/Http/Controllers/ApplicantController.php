@@ -1,0 +1,58 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Http\Requests\ApplicantIndexRequest;
+use App\Models\Applicant;
+use App\Models\JobPosition;
+use App\Models\Status;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
+
+class ApplicantController extends Controller
+{
+    public function index(ApplicantIndexRequest $request): View|RedirectResponse
+    {
+        $filters = $request->filters();
+        $query = Applicant::query()->with(['jobPosition', 'status'])
+            ->when($filters['name'], fn ($query, string $name) => $query->where('name', 'like', '%'.addcslashes($name, '\\%_').'%'))
+            ->when($filters['job_position'], fn ($query, string $code) => $query->whereHas('jobPosition', fn ($relation) => $relation->where('code', $code)))
+            ->when($filters['status'], fn ($query, string $code) => $query->whereHas('status', fn ($relation) => $relation->where('code', $code)));
+
+        if ($filters['sort'] === 'interview_date_asc') {
+            $statusId = Status::query()->where('code', 'interview_scheduled')->firstOrFail()->getKey();
+            $today = today()->toDateString();
+            $query->orderByRaw('CASE WHEN status_id = ? AND interview_date < ? THEN 1 WHEN status_id = ? AND interview_date >= ? THEN 2 WHEN status_id <> ? AND interview_date IS NOT NULL THEN 3 ELSE 4 END', [$statusId, $today, $statusId, $today, $statusId])
+                ->orderByRaw('CASE WHEN status_id = ? THEN interview_date END ASC', [$statusId])
+                ->orderByRaw('CASE WHEN status_id <> ? AND interview_date IS NOT NULL THEN interview_date END DESC', [$statusId])
+                ->orderByDesc('application_date')->orderByDesc('id');
+        } else {
+            $query->orderByDesc('application_date')->orderByDesc('id');
+        }
+
+        $applicants = $query->paginate(15)->withQueryString();
+        $lastPage = max(1, $applicants->lastPage());
+        $parameters = $request->indexParameters();
+        unset($parameters['page']);
+
+        if ((int) $filters['page'] > $lastPage) {
+            return redirect()->route('applicants.index', [...$parameters, ...($lastPage > 1 ? ['page' => $lastPage] : [])]);
+        }
+
+        return view('applicants.index', [
+            'applicants' => $applicants,
+            'filters' => $filters,
+            'indexParameters' => $request->indexParameters(),
+            'jobPositions' => JobPosition::query()->orderBy('sort_order')->get(),
+            'statuses' => Status::query()->orderBy('sort_order')->get(),
+        ]);
+    }
+
+    public function show(ApplicantIndexRequest $request, Applicant $applicant): View
+    {
+        return view('applicants.show', [
+            'applicant' => $applicant->load(['jobPosition', 'status']),
+            'indexParameters' => $request->indexParameters(),
+        ]);
+    }
+}

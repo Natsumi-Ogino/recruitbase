@@ -1,25 +1,12 @@
-<!DOCTYPE html>
-<html lang="ja">
-    <head>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
-        <meta name="robots" content="noindex, nofollow">
-        <title>ダッシュボード | {{ config('app.name') }}</title>
-        @vite(['resources/css/app.css', 'resources/js/app.js'])
-    </head>
-    <body class="min-h-screen bg-slate-100 text-slate-900">
-        <main class="mx-auto max-w-5xl px-6 py-12">
-            <div class="flex items-center justify-between rounded-2xl bg-white p-8 shadow-sm">
-                <div>
-                    <p class="text-sm font-semibold text-blue-700">RecruitBase</p>
-                    <h1 class="mt-1 text-3xl font-bold">ダッシュボード</h1>
-                    <p class="mt-2 text-slate-600">{{ auth()->user()->name }}さん、ログイン中です。</p>
-                </div>
-                <form method="POST" action="{{ route('logout') }}">
-                    @csrf
-                    <button type="submit" class="rounded-lg border border-slate-300 bg-white px-4 py-2 font-semibold hover:bg-slate-50">ログアウト</button>
-                </form>
-            </div>
-        </main>
-    </body>
-</html>
+@extends('layouts.app')
+
+@section('title', 'ダッシュボード')
+
+@section('content')
+    <section class="rounded-xl border border-[#DCE4E8] bg-white p-6 shadow-sm">
+        <p class="text-sm font-semibold text-[#0F766E]">RecruitBase</p>
+        <h1 class="mt-1 text-3xl font-bold">ダッシュボード</h1>
+        <p class="mt-2 text-slate-600">{{ auth()->user()->name }}さん、ログイン中です。</p>
+        <a href="{{ route('applicants.index') }}" class="mt-6 inline-flex min-h-11 items-center rounded-lg bg-[#0F766E] px-4 font-semibold text-white hover:bg-[#0B5F59] focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2">応募者一覧を見る</a>
+    </section>
+@endsection
