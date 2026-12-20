@@ -42,3 +42,51 @@ if (deleteDialog) {
     });
     deleteDialog.addEventListener('cancel', () => openButton.focus());
 }
+import Chart from 'chart.js/auto';
+
+const monthlyChart = document.querySelector('[data-monthly-chart]');
+
+if (monthlyChart) {
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    new Chart(monthlyChart, {
+        type: 'bar',
+        data: {
+            labels: JSON.parse(monthlyChart.dataset.labels),
+            datasets: [{
+                data: JSON.parse(monthlyChart.dataset.counts),
+                backgroundColor: '#16857B',
+                hoverBackgroundColor: '#0F5F59',
+                borderRadius: 6,
+                borderSkipped: false,
+                maxBarThickness: 56,
+            }],
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: prefersReducedMotion ? false : undefined,
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    displayColors: false,
+                    callbacks: {
+                        label: (context) => `応募者数 ${context.parsed.y}人`,
+                    },
+                },
+            },
+            scales: {
+                x: {
+                    grid: { display: false },
+                    ticks: { color: '#475569' },
+                },
+                y: {
+                    beginAtZero: true,
+                    border: { display: false },
+                    grid: { color: '#E2E8F0' },
+                    ticks: { color: '#64748B', precision: 0 },
+                },
+            },
+        },
+    });
+}

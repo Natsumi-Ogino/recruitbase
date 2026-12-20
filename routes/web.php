@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\ApplicantController;
 use App\Http\Controllers\ApplicantSelectionController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Middleware\EnsureSessionIsActive;
 use Illuminate\Support\Facades\Route;
 
@@ -9,7 +10,7 @@ Route::get('/', function () {
     return redirect()->route(auth()->check() ? 'dashboard' : 'login');
 });
 
-Route::view('/dashboard', 'dashboard')
+Route::get('/dashboard', DashboardController::class)
     ->middleware(['auth', EnsureSessionIsActive::class])
     ->name('dashboard');
 
