@@ -3,7 +3,7 @@
 - 文書種別: 詳細設計
 - 対象リリース: v1.0（MVP）
 - 作成日: 2026-10-11
-- 最終更新日: 2026-10-11
+- 最終更新日: 2026-12-21
 - 状態: 確定
 - 関連文書: `01-requirements.md`、`02-users-and-authentication.md`、`03-screen-flow.md`、`05-table-definition.md`、`06-wireframes.md`、`09-security.md`、`decision-log.md`
 
@@ -57,14 +57,14 @@
 | PATCH | `/applicants/{applicant}/selection` | `applicants.selection.update` | `ApplicantSelectionController` | `update` | `UpdateApplicantSelectionRequest` | 対象の詳細へ移動 |
 | DELETE | `/applicants/{applicant}` | `applicants.destroy` | `ApplicantController` | `destroy` | `DeleteApplicantRequest` | 応募者一覧へ移動 |
 
-応募者の4種類の書き込みには`web`、CSRF保護、`auth`、`EnsureSessionIsActive`、`throttle:demo-writes`を適用する。ログアウトには`web`、CSRF保護、`auth`、`EnsureSessionIsActive`を適用し、応募者書き込み回数へ合算しない。
+応募者の4種類の書き込みには`web`、CSRF保護、`auth`、`EnsureSessionIsActive`、`throttle:applicant-writes`を適用する。ログアウトには`web`、CSRF保護、`auth`、`EnsureSessionIsActive`を適用し、応募者書き込み回数へ合算しない。
 
 ## 4. Middlewareの責務と順序
 
 1. `web`グループがCookie、セッション、共有エラー、CSRF保護を提供する
 2. `auth`が未認証利用者をログイン画面へ移動する
 3. `EnsureSessionIsActive`が無操作15分とログイン後8時間を状態変更より前に判定する
-4. `throttle:demo-writes`が応募者の書き込み回数を判定する
+4. `throttle:applicant-writes`が応募者の書き込み回数を判定する
 5. ControllerがFormRequestで検証済みの処理を実行する
 
 実装時は`php artisan route:list -v`で実際のMiddleware一覧と順序を確認する。期限切れ、CSRF不正、回数制限、入力エラーのいずれでも業務データを変更しないことをFeature Testで固定する。
@@ -80,7 +80,7 @@
 - 取得できた期限理由に応じた文を新しいセッションへ1回だけ保存する
 - 期限情報を取得できない場合は理由を推測せず通常の未ログインとして扱う
 
-### 4.2 `demo-writes` RateLimiter
+### 4.2 `applicant-writes` RateLimiter
 
 - 応募者登録、応募者情報更新、選考情報更新、論理削除を同じキーへ合算する
 - 接続元IPアドレス単位で1分間20回かつ1時間120回までとする
