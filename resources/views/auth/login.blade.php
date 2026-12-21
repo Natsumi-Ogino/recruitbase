@@ -26,19 +26,27 @@
                 </aside>
 
                 @if ($demoEnabled)
-                    <section class="mt-6 rounded-lg border border-blue-200 bg-blue-50 p-4 text-sm" aria-labelledby="demo-account-heading">
+                    <section class="mt-6 rounded-lg border border-blue-200 bg-blue-50 p-4 text-sm" aria-labelledby="demo-account-heading" data-demo-credentials>
                         <h2 id="demo-account-heading" class="font-bold">デモアカウント</h2>
-                        <dl class="mt-2 space-y-1 break-all">
+                        <dl class="mt-3 space-y-3 break-all">
                             <div>
-                                <dt class="inline font-semibold">メールアドレス：</dt>
-                                <dd class="inline" id="demo-email">{{ $demoEmail }}</dd>
+                                <dt class="font-semibold">メールアドレス</dt>
+                                <dd class="mt-1 flex items-start justify-between gap-3">
+                                    <span id="demo-email">{{ $demoEmail }}</span>
+                                    <button type="button" class="shrink-0 rounded-md border border-blue-300 bg-white px-3 py-1.5 font-semibold text-blue-800 hover:bg-blue-100 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2" data-copy-credential data-copy-target="demo-email" data-copy-trim="true" data-copy-label="メールアドレス" aria-describedby="credential-copy-status">コピー</button>
+                                </dd>
                             </div>
                             <div>
-                                <dt class="inline font-semibold">パスワード：</dt>
-                                <dd class="inline" id="demo-password">{{ $demoPassword }}</dd>
+                                <dt class="font-semibold">パスワード</dt>
+                                <dd class="mt-1 flex items-start justify-between gap-3">
+                                    <span id="demo-password">{{ $demoPassword }}</span>
+                                    <button type="button" class="shrink-0 rounded-md border border-blue-300 bg-white px-3 py-1.5 font-semibold text-blue-800 hover:bg-blue-100 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2" data-copy-credential data-copy-target="demo-password" data-copy-label="パスワード" aria-describedby="credential-copy-status">コピー</button>
+                                </dd>
                             </div>
                         </dl>
-                        <button type="button" id="fill-demo-credentials" class="mt-3 rounded-md border border-blue-300 bg-white px-3 py-2 font-semibold text-blue-800 hover:bg-blue-100">デモ情報を入力</button>
+                        <p id="credential-copy-status" class="mt-3 min-h-5 font-semibold text-blue-900" role="status" aria-live="polite"></p>
+                        <button type="button" class="rounded-md border border-blue-300 bg-white px-3 py-2 font-semibold text-blue-800 hover:bg-blue-100 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2" data-fill-demo-credentials>デモ情報を入力</button>
+                        <p class="mt-3 text-slate-600">共有端末では、コピーした認証情報の取り扱いに注意してください。</p>
                         <p class="mt-3 text-slate-600">デモデータは毎日午前4時ごろ初期状態へ戻ります。</p>
                     </section>
                 @endif
@@ -66,14 +74,5 @@
                 </form>
             </section>
         </main>
-        @if ($demoEnabled)
-            <script>
-                document.getElementById('fill-demo-credentials').addEventListener('click', () => {
-                    document.getElementById('email').value = document.getElementById('demo-email').textContent.trim();
-                    document.getElementById('password').value = document.getElementById('demo-password').textContent;
-                    document.querySelector('button[type="submit"]').focus();
-                });
-            </script>
-        @endif
     </body>
 </html>

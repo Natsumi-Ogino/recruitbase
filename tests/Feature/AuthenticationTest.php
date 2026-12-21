@@ -20,21 +20,28 @@ class AuthenticationTest extends TestCase
         }
     }
 
-    public function test_demo_credentials_are_shown_only_in_demo_mode_without_auto_submit(): void
+    public function test_demo_credentials_are_shown_only_in_demo_mode_with_safe_input_and_copy_controls(): void
     {
         $password = str_repeat('x', 15);
         config()->set('demo.enabled', true);
         config()->set('demo.user.email', 'demo@recruitbase.example');
         config()->set('demo.user.password', $password);
 
-        $this->get('/login')
+        $response = $this->get('/login')
             ->assertOk()
             ->assertSee('demo@recruitbase.example')
             ->assertSee($password)
-            ->assertSee('type="button"', false)
+            ->assertSee('data-fill-demo-credentials', false)
+            ->assertSee('aria-live="polite"', false)
+            ->assertSee('共有端末では、コピーした認証情報の取り扱いに注意してください。')
             ->assertDontSee('form.submit()', false)
             ->assertDontSee('localStorage', false)
-            ->assertDontSee('sessionStorage', false);
+            ->assertDontSee('sessionStorage', false)
+            ->assertDontSee('data-copy-value', false)
+            ->assertDontSee('id="fill-demo-credentials"', false);
+
+        $this->assertSame(2, substr_count($response->getContent(), 'data-copy-credential'));
+        $this->assertSame(2, substr_count($response->getContent(), 'aria-describedby="credential-copy-status"'));
     }
 
     public function test_demo_credentials_are_hidden_when_demo_mode_is_disabled(): void

@@ -1,3 +1,48 @@
+import Chart from 'chart.js/auto';
+
+const demoCredentials = document.querySelector('[data-demo-credentials]');
+
+if (demoCredentials) {
+    const emailText = demoCredentials.querySelector('#demo-email');
+    const passwordText = demoCredentials.querySelector('#demo-password');
+    const copyStatus = demoCredentials.querySelector('#credential-copy-status');
+    const fillButton = demoCredentials.querySelector('[data-fill-demo-credentials]');
+    const emailInput = document.querySelector('#email');
+    const passwordInput = document.querySelector('#password');
+    const submitButton = document.querySelector('button[type="submit"]');
+
+    fillButton.addEventListener('click', () => {
+        emailInput.value = emailText.textContent.trim();
+        passwordInput.value = passwordText.textContent;
+        submitButton.focus();
+    });
+
+    demoCredentials.querySelectorAll('[data-copy-credential]').forEach((copyButton) => {
+        copyButton.addEventListener('click', async () => {
+            const target = document.getElementById(copyButton.dataset.copyTarget);
+            const shouldTrim = copyButton.dataset.copyTrim === 'true';
+            const value = shouldTrim ? target.textContent.trim() : target.textContent;
+
+            if (! window.isSecureContext || ! navigator.clipboard) {
+                copyStatus.textContent = 'コピーできませんでした。表示されている文字列を選択してコピーしてください。';
+
+                return;
+            }
+
+            copyButton.disabled = true;
+
+            try {
+                await navigator.clipboard.writeText(value);
+                copyStatus.textContent = `${copyButton.dataset.copyLabel}をコピーしました。`;
+            } catch {
+                copyStatus.textContent = 'コピーできませんでした。表示されている文字列を選択してコピーしてください。';
+            } finally {
+                copyButton.disabled = false;
+            }
+        });
+    });
+}
+
 const applicantForm = document.querySelector('[data-applicant-form]');
 
 if (applicantForm) {
@@ -42,7 +87,6 @@ if (deleteDialog) {
     });
     deleteDialog.addEventListener('cancel', () => openButton.focus());
 }
-import Chart from 'chart.js/auto';
 
 const monthlyChart = document.querySelector('[data-monthly-chart]');
 
