@@ -71,6 +71,18 @@ if (applicantForm) {
     });
 }
 
+const applicantSort = document.querySelector('[data-sort-select]');
+
+if (applicantSort) {
+    const sortDescription = document.querySelector('[data-sort-description]');
+    const updateSortDescription = () => {
+        sortDescription.hidden = applicantSort.value !== 'interview_date_asc';
+    };
+
+    applicantSort.addEventListener('change', updateSortDescription);
+    updateSortDescription();
+}
+
 const deleteDialog = document.querySelector('[data-delete-dialog]');
 
 if (deleteDialog) {

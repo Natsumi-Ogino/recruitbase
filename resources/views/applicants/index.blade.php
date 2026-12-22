@@ -25,7 +25,14 @@
         <div class="mt-6 grid gap-4 md:grid-cols-3">
             <div><label for="job_position" class="block font-semibold">応募職種</label><select id="job_position" name="job_position" class="mt-2 min-h-11 w-full rounded-lg border border-slate-500 px-3"> <option value="">すべての職種</option>@foreach ($jobPositions as $item)<option value="{{ $item->code }}" @selected($filters['job_position'] === $item->code)>{{ $item->name }}</option>@endforeach</select></div>
             <div><label for="status" class="block font-semibold">選考ステータス</label><select id="status" name="status" class="mt-2 min-h-11 w-full rounded-lg border border-slate-500 px-3"><option value="">すべてのステータス</option>@foreach ($statuses as $item)<option value="{{ $item->code }}" @selected($filters['status'] === $item->code)>{{ $item->name }}</option>@endforeach</select></div>
-            <div><label for="sort" class="block font-semibold">並び替え</label><select id="sort" name="sort" class="mt-2 min-h-11 w-full rounded-lg border border-slate-500 px-3"><option value="application_date_desc">応募日が新しい順</option><option value="interview_date_asc" @selected($filters['sort'] === 'interview_date_asc')>面接予定日が近い順</option></select></div>
+            <div>
+                <label for="sort" class="block font-semibold">並び替え</label>
+                <select id="sort" name="sort" class="mt-2 min-h-11 w-full rounded-lg border border-slate-500 px-3" aria-describedby="sort-priority-description" data-sort-select>
+                    <option value="application_date_desc">応募日が新しい順</option>
+                    <option value="interview_date_asc" @selected($filters['sort'] === 'interview_date_asc')>面接対応の優先順</option>
+                </select>
+                <p id="sort-priority-description" class="mt-2 text-sm text-slate-600" data-sort-description @hidden($filters['sort'] !== 'interview_date_asc')>期限を過ぎた面接予定、今後の面接予定、その他の日付登録済み、未登録の順に表示します。</p>
+            </div>
         </div>
         <div class="mt-6 flex flex-wrap justify-end gap-3">
             <a href="{{ route('applicants.index') }}" class="inline-flex min-h-11 items-center rounded-lg border border-slate-400 px-4 font-semibold hover:bg-slate-50">条件をクリア</a>

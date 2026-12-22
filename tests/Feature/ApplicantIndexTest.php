@@ -87,6 +87,8 @@ class ApplicantIndexTest extends TestCase
 
         $this->getAsAuthenticatedUser('/applicants?sort=interview_date_asc')
             ->assertOk()
+            ->assertSee('面接対応の優先順')
+            ->assertSee('期限を過ぎた面接予定、今後の面接予定、その他の日付登録済み、未登録の順に表示します。')
             ->assertViewHas('applicants', fn ($applicants): bool => $applicants->pluck('id')->all() === [$past->id, $future->id, $other->id, $none->id]);
     }
 
