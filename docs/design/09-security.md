@@ -1,6 +1,6 @@
 # RecruitBase セキュリティ設計
 
-- 更新日: 2026-10-11
+- 更新日: 2026-12-22
 - バージョン: v1.0
 - 状態: 確定（公開先固有の設定はデプロイ前確認）
 
@@ -50,7 +50,7 @@ RecruitBase v1.0は転職活動で提示する公開可能なポートフォリ�
 | 総当たりログイン | 正規化メールアドレスとIPアドレス単位のレート制限、共通エラー文 | 確定済み |
 | セッション固定・乗っ取り | ログイン時のID再生成、短い有効期間、安全なCookie、HTTPS | 確定済み |
 | CSRF | `web`ミドルウェアとCSRFトークン、状態変更に安全でないHTTPメソッドを使用 | 確定済み |
-| XSS | Bladeの標準エスケープ、HTMLとしての入力値実行禁止、CSP | 一部確定・CSPは実装前確認 |
+| XSS | Bladeの標準エスケープ、HTMLとしての入力値実行禁止、CSPの基礎指令 | ローカル実装済み・CSPの最終値は公開前確認 |
 | SQLインジェクション | Eloquent・Query Builder・バインド値、許可リストによる並び替え | この文書で実装基準化 |
 | 不正な一括代入 | 許可済み入力だけを保存し、リクエスト全体をそのまま渡さない | 確定済み |
 | ID改ざん・削除済みデータ参照 | ルートモデルバインディング、存在確認、404、SoftDeletes | 確定済み |
@@ -146,7 +146,7 @@ Content Security Policyは防御を補強するが、Bladeのエスケープに�
 - 氏名検索以外の個人情報を一覧条件としてURLへ含めない
 - フォーム入力を`localStorage`または`sessionStorage`へ保存しない
 - 認証後の応募者情報を含むHTMLレスポンスは、ブラウザーや共有キャッシュに保存させない
-- 認証後のHTMLへ`Cache-Control: no-store`を適用する方針と影響を実装時に確認する
+- Webレスポンスへ`Cache-Control: no-store`を適用し、認証後のHTMLをブラウザーや共有キャッシュへ保存させない
 - ログアウト時の`Clear-Site-Data`は対応ブラウザーと同一オリジンの影響を確認し、必要な対象だけをデプロイ前に決定する
 
 実在人物情報の入力禁止表示は、要件整理とワイヤーフレームの共通文言として管理する。
@@ -190,15 +190,15 @@ Content Security Policyは防御を補強するが、Bladeのエスケープに�
 
 | ヘッダー | 方針 |
 | --- | --- |
-| `Content-Security-Policy` | 実際のアセット読込元を確認し、自己オリジン中心の許可リストを設定する |
+| `Content-Security-Policy` | ローカル実装では`base-uri 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'`を設定し、公開前に実際のアセット読込元とホスティング側設定との整合を確認する |
 | `X-Content-Type-Options` | `nosniff`を設定する |
-| `Referrer-Policy` | 応募者画面のURL情報を外部へ送らない厳格な値を採用する |
-| `X-Frame-Options` | CSPの`frame-ancestors`を補完するため`DENY`を候補とする |
-| `Permissions-Policy` | カメラ、マイク、位置情報など未使用機能を許可しない |
+| `Referrer-Policy` | `no-referrer`を設定し、応募者画面のURL情報を外部へ送らない |
+| `X-Frame-Options` | CSPの`frame-ancestors 'none'`を補完するため`DENY`を設定する |
+| `Permissions-Policy` | `camera=(), microphone=(), geolocation=()`を設定し、未使用機能を許可しない |
 | `Strict-Transport-Security` | HTTPS運用確認後に設定する。`includeSubDomains`と`preload`は影響を理解せず有効化しない |
-| `Cache-Control` | 認証後の個人情報を含むHTMLへ`no-store`を適用する候補とする |
+| `Cache-Control` | Webレスポンスへ`no-store`を設定する。Laravelが付加する`private`を含む実際のレスポンス値をテストする |
 
-CSP、Referrer Policy、HSTS、Cache-Controlの最終値は、ローカルと公開環境で画面・Vite・フォント・Chart.js・ログアウトを確認してから確定する。
+HSTSと公開環境におけるCSP・キャッシュ制御の最終値は、HTTPS、ホスティング側ヘッダー、画面、Vite、フォント、Chart.js、ログアウトを実環境で確認してから確定する。ローカル実装済みのヘッダーはFeature Testで固定し、公開環境の要件が判明するまで緩和または拡張しない。
 
 ## 14. ログと監視
 
@@ -367,8 +367,8 @@ v1.0では利用者別の業務監査ログ機能を実装しない。公開デ�
 | No. | 未確定事項 | 確定時期 | 影響 |
 | --- | --- | --- | --- |
 | 01 | 公開先で定期初期化を実行するスケジューラー設定 | デプロイ設計前 | スケジューラー、共有キャッシュ、ロック、時刻 |
-| 02 | CSPとその他HTTPヘッダーの最終値 | フロント実装後・公開前 | ミドルウェア、ホスティング設定、画面確認 |
-| 03 | キャッシュ制御と`Clear-Site-Data`の採否 | 認証画面実装前・公開前 | ミドルウェア、ログアウト、ブラウザー確認 |
+| 02 | HSTSと公開環境におけるCSP・キャッシュ制御の最終値 | 公開前 | HTTPS、ミドルウェア、ホスティング設定、画面確認 |
+| 03 | ログアウト時の`Clear-Site-Data`の採否 | 公開前 | ログアウト、同一オリジンの保存領域、ブラウザー確認 |
 | 04 | 公開先固有の秘密情報、ログ、バックアップ設定 | デプロイ設計前 | 公開環境、運用手順 |
 
 ## 20. セキュリティ実装および公開前確認の完了条件
