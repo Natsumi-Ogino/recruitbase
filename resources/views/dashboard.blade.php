@@ -60,10 +60,11 @@
     <section class="mt-6 rounded-xl border border-[#DCE4E8] bg-white p-5 shadow-sm" aria-labelledby="monthly-heading">
         <h2 id="monthly-heading" class="border-l-4 border-[#0F766E] pl-3 text-xl font-bold">月別応募者数</h2>
         <p class="mt-2 text-sm text-slate-600">当月を含む直近12か月の応募者数です。</p>
-        <div class="mt-5 h-64 sm:h-72"><canvas data-monthly-chart data-labels="{{ $monthlyApplications->pluck('label')->toJson() }}" data-counts="{{ $monthlyApplications->pluck('count')->toJson() }}" aria-label="直近12か月の月別応募者数の棒グラフ" role="img"></canvas></div>
+        <noscript><p class="mt-3 text-sm text-slate-600">グラフはJavaScriptが有効な場合に表示されます。月別の件数は次の表で確認できます。</p></noscript>
+        <div class="mt-5 h-64 sm:h-72" data-monthly-chart-container hidden><canvas data-monthly-chart data-labels="{{ $monthlyApplications->pluck('label')->toJson() }}" data-counts="{{ $monthlyApplications->pluck('count')->toJson() }}" aria-label="直近12か月の月別応募者数の棒グラフ" role="img"></canvas></div>
         <h3 class="mt-8 font-bold">月別応募者数の一覧</h3>
         <div class="mt-3 overflow-x-auto" tabindex="0" aria-label="月別応募者数表。横にスクロールできます">
-            <table class="w-full min-w-[720px] text-center text-sm"><thead><tr class="border-b border-[#DCE4E8] bg-slate-50">@foreach ($monthlyApplications as $month)<th class="px-3 py-3">{{ $month['label'] }}</th>@endforeach</tr></thead><tbody><tr>@foreach ($monthlyApplications as $month)<td class="border-b border-[#DCE4E8] px-3 py-3">{{ $month['count'] }}件</td>@endforeach</tr></tbody></table>
+            <table class="w-full min-w-[720px] text-center text-sm"><thead><tr class="border-b border-[#DCE4E8] bg-slate-50">@foreach ($monthlyApplications as $month)<th class="whitespace-nowrap px-3 py-3">{{ $month['label'] }}</th>@endforeach</tr></thead><tbody><tr>@foreach ($monthlyApplications as $month)<td class="border-b border-[#DCE4E8] px-3 py-3">{{ $month['count'] }}件</td>@endforeach</tr></tbody></table>
         </div>
     </section>
 @endsection

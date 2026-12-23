@@ -117,6 +117,7 @@ if (deleteDialog) {
 const monthlyChart = document.querySelector('[data-monthly-chart]');
 
 if (monthlyChart) {
+    const monthlyChartContainer = monthlyChart.closest('[data-monthly-chart-container]');
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     new Chart(monthlyChart, {
@@ -159,4 +160,6 @@ if (monthlyChart) {
             },
         },
     });
+
+    monthlyChartContainer.hidden = false;
 }

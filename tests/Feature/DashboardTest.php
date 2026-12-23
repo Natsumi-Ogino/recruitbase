@@ -86,6 +86,14 @@ class DashboardTest extends TestCase
         });
     }
 
+    public function test_monthly_chart_has_a_no_script_fallback_and_is_hidden_until_rendered(): void
+    {
+        $this->getAsUser()->assertOk()
+            ->assertSee('グラフはJavaScriptが有効な場合に表示されます。月別の件数は次の表で確認できます。')
+            ->assertSeeHtml('data-monthly-chart-container hidden')
+            ->assertSee('月別応募者数の一覧');
+    }
+
     /** @param array<string, mixed> $attributes */
     private function applicant(array $attributes = []): Applicant
     {
