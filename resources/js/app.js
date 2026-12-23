@@ -88,6 +88,7 @@ const deleteDialog = document.querySelector('[data-delete-dialog]');
 if (deleteDialog) {
     const openButton = document.querySelector('[data-delete-open]');
     const cancelButton = deleteDialog.querySelector('[data-delete-cancel]');
+    const deleteButton = deleteDialog.querySelector('button[type="submit"]');
 
     openButton.addEventListener('click', () => {
         deleteDialog.showModal();
@@ -96,6 +97,19 @@ if (deleteDialog) {
     cancelButton.addEventListener('click', () => {
         deleteDialog.close();
         openButton.focus();
+    });
+    deleteDialog.addEventListener('keydown', (event) => {
+        if (event.key !== 'Tab') {
+            return;
+        }
+
+        if (event.shiftKey && document.activeElement === cancelButton) {
+            event.preventDefault();
+            deleteButton.focus();
+        } else if (! event.shiftKey && document.activeElement === deleteButton) {
+            event.preventDefault();
+            cancelButton.focus();
+        }
     });
     deleteDialog.addEventListener('cancel', () => openButton.focus());
 }
