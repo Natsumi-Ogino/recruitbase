@@ -61,7 +61,7 @@
     <section class="mt-8 rounded-xl border border-red-300 bg-white p-5" aria-labelledby="delete-heading">
         <h2 id="delete-heading" class="text-xl font-bold">応募者の削除</h2>
         <p class="mt-2 text-slate-700">削除すると通常画面から確認できなくなります。</p>
-        <button type="button" class="mt-4 min-h-11 rounded-lg border border-red-700 px-5 font-semibold text-red-700 hover:bg-red-50" data-delete-open>削除する</button>
+        <a href="{{ route('applicants.delete', ['applicant' => $applicant, ...$indexParameters]) }}" class="mt-4 inline-flex min-h-11 items-center rounded-lg border border-red-700 px-5 font-semibold text-red-700 hover:bg-red-50" data-delete-open>削除する</a>
     </section>
     <dialog class="m-auto max-h-[calc(100vh-2rem)] w-[calc(100%-2rem)] max-w-lg overflow-y-auto rounded-xl p-0 backdrop:bg-slate-900/60" data-delete-dialog aria-labelledby="delete-dialog-heading">
         <div class="p-6">

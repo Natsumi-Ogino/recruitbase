@@ -27,6 +27,7 @@ class ApplicantSelectionAndDeletionTest extends TestCase
     {
         $applicant = $this->applicant();
         $this->patch(route('applicants.selection.update', $applicant), [])->assertRedirect('/login');
+        $this->get(route('applicants.delete', $applicant))->assertRedirect('/login');
         $this->delete(route('applicants.destroy', $applicant), [])->assertRedirect('/login');
         $this->assertDatabaseHas('applicants', ['id' => $applicant->id, 'deleted_at' => null]);
     }
@@ -100,7 +101,35 @@ class ApplicantSelectionAndDeletionTest extends TestCase
         $applicant = $this->applicant(['status_id' => $scheduled->id, 'interview_date' => today()->subDay()]);
 
         $this->asUser()->get(route('applicants.show', $applicant))->assertOk()
-            ->assertSee('選考状況の更新が必要です')->assertSee('応募者を削除しますか？')->assertSee('「元の氏名」を削除します。');
+            ->assertSee('選考状況の更新が必要です')->assertSee('応募者を削除しますか？')->assertSee('「元の氏名」を削除します。')
+            ->assertSee(route('applicants.delete', $applicant), false);
+    }
+
+    public function test_delete_confirmation_page_does_not_change_data_and_preserves_index_conditions(): void
+    {
+        $applicant = $this->applicant();
+
+        $this->asUser()->get(route('applicants.delete', [
+            'applicant' => $applicant,
+            'name' => '山田',
+            'job_position' => 'engineer',
+            'status' => 'document_screening',
+            'sort' => 'interview_date_asc',
+            'page' => 2,
+        ]))->assertOk()
+            ->assertSee('応募者を削除しますか？')
+            ->assertSee('「元の氏名」を削除します。')
+            ->assertSeeHtml('name="_index_name" value="山田"')
+            ->assertSeeHtml('name="_index_job_position" value="engineer"')
+            ->assertSeeHtml('name="_index_status" value="document_screening"')
+            ->assertSeeHtml('name="_index_sort" value="interview_date_asc"')
+            ->assertSeeHtml('name="_index_page" value="2"');
+
+        $this->assertDatabaseHas('applicants', [
+            'id' => $applicant->id,
+            'deleted_at' => null,
+            'lock_version' => 0,
+        ]);
     }
 
     public function test_selection_update_and_delete_preserve_validated_index_conditions(): void

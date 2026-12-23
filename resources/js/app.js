@@ -90,7 +90,8 @@ if (deleteDialog) {
     const cancelButton = deleteDialog.querySelector('[data-delete-cancel]');
     const deleteButton = deleteDialog.querySelector('button[type="submit"]');
 
-    openButton.addEventListener('click', () => {
+    openButton.addEventListener('click', (event) => {
+        event.preventDefault();
         deleteDialog.showModal();
         cancelButton.focus();
     });

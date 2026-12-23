@@ -52,6 +52,14 @@ class ApplicantController extends Controller
             ->with('success', '応募者情報を更新しました。');
     }
 
+    public function confirmDelete(ApplicantIndexRequest $request, Applicant $applicant): View
+    {
+        return view('applicants.delete', [
+            'applicant' => $applicant,
+            'indexParameters' => $request->indexParameters(),
+        ]);
+    }
+
     public function destroy(DeleteApplicantRequest $request, Applicant $applicant, DeleteApplicant $deleteApplicant): RedirectResponse
     {
         $deleteApplicant->handle($applicant, (int) $request->validated('lock_version'));

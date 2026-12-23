@@ -19,6 +19,7 @@ Route::middleware(['auth', EnsureSessionIsActive::class])->group(function (): vo
     Route::get('/applicants/create', [ApplicantController::class, 'create'])->name('applicants.create');
     Route::post('/applicants', [ApplicantController::class, 'store'])->middleware('throttle:applicant-writes')->name('applicants.store');
     Route::get('/applicants/{applicant}/edit', [ApplicantController::class, 'edit'])->name('applicants.edit');
+    Route::get('/applicants/{applicant}/delete', [ApplicantController::class, 'confirmDelete'])->name('applicants.delete');
     Route::patch('/applicants/{applicant}', [ApplicantController::class, 'update'])->middleware('throttle:applicant-writes')->name('applicants.update');
     Route::patch('/applicants/{applicant}/selection', [ApplicantSelectionController::class, 'update'])->middleware('throttle:applicant-writes')->name('applicants.selection.update');
     Route::delete('/applicants/{applicant}', [ApplicantController::class, 'destroy'])->middleware('throttle:applicant-writes')->name('applicants.destroy');

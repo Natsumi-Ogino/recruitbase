@@ -44,6 +44,7 @@
 | GET | `/applicants/create` | `applicants.create` | `ApplicantController` | `create` | SCR-04 |
 | GET | `/applicants/{applicant}` | `applicants.show` | `ApplicantController` | `show` | SCR-05 |
 | GET | `/applicants/{applicant}/edit` | `applicants.edit` | `ApplicantController` | `edit` | SCR-06 |
+| GET | `/applicants/{applicant}/delete` | `applicants.delete` | `ApplicantController` | `confirmDelete` | AUX-01（JavaScript無効・失敗時） |
 
 すべてに`web`、`auth`、`EnsureSessionIsActive`を適用する。`{applicant}`は暗黙のルートモデルバインディングを使用し、存在しないID、論理削除済みID、数値として解決できない値を個人情報のない404として扱う。
 
