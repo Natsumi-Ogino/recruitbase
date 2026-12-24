@@ -10,12 +10,14 @@
 | ポート・起動確認 | Render の `PORT` を使用し、ヘルスチェックは `/up`。これは起動確認に使い、DB 接続は別途検証する |
 | アプリ設定 | `APP_ENV=production`、`APP_DEBUG=false`、`APP_URL` は実際の HTTPS URL。公開専用の `APP_KEY` を生成し、再デプロイをまたいで保持する |
 | 公開範囲 | Apache の公開ルートは `public`。実際の `.env`、Git メタデータ、ログ、DB 定義に外部からアクセスできないことを確認する |
-| HTTPS とプロキシ | Render の HTTPS を利用し、転送後も URL・アセット・リダイレクトが HTTPS になることを確認する。転送元 IP とプロトコルが正しく判定されるよう、信頼するプロキシの範囲とヘッダーを実環境で確認する |
+| HTTPS とプロキシ | Render の HTTPS を利用する。実機で確認した受信側プロキシの IP または CIDR を `TRUSTED_PROXIES` にカンマ区切りで設定する。Laravel は production で許可した接続元からの `X-Forwarded-For` と `X-Forwarded-Proto` を使う。DB 用の Render 送信元 IP 範囲とは別に確認する |
 | セッション・キャッシュ | `SESSION_DRIVER=database`、`CACHE_STORE=database` を候補とする。セッション Cookie は `SESSION_SECURE_COOKIE=true`、`SESSION_HTTP_ONLY=true`、`SESSION_SAME_SITE=lax`。実レスポンスで属性を確認する |
 | デモと秘密情報 | `DEMO_MODE=true`、公開デモ専用の `DEMO_USER_EMAIL`・`DEMO_USER_PASSWORD`。DB 認証情報や `APP_KEY` は実行時の秘密設定に保存し、Docker のビルド引数、Git、ログには入れない |
 | 無料枠 | 休止後の初回アクセス時間、使用枠、外部 DB への通信を実機確認する。定期ジョブと常駐ワーカーは構成しない |
 
 [Render の Docker 設定](https://render.com/docs/docker) · [Web Service と HTTPS](https://render.com/docs/web-services) · [無料枠の制約](https://render.com/docs/free)
+
+受信側プロキシの範囲と転送ヘッダーの扱いを確認できるまで、提出用 URL の共有を保留する。別々の接続元から利用者 IP を確認し、クライアントが付けた転送ヘッダーで判定を変えられないことと、URL・アセット・リダイレクトが HTTPS であることを検証する。
 
 ## 2. TiDB の設定
 

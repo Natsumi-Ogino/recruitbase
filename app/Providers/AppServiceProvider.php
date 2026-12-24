@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Listeners\RecordLoginSession;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
@@ -25,6 +26,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        TrustProxies::at($this->app->environment('production') ? $this->trustedProxyAddresses() : []);
+        TrustProxies::withHeaders(Request::HEADER_X_FORWARDED_FOR | Request::HEADER_X_FORWARDED_PROTO);
+
         Event::listen(Login::class, RecordLoginSession::class);
 
         RateLimiter::for('applicant-writes', function (Request $request): array {
@@ -36,5 +40,35 @@ class AppServiceProvider extends ServiceProvider
                 Limit::perHour(120)->by('hour:'.$request->ip())->response($response),
             ];
         });
+    }
+
+    /** @return list<string> */
+    private function trustedProxyAddresses(): array
+    {
+        $addresses = [];
+
+        foreach (explode(',', (string) config('app.trusted_proxies')) as $entry) {
+            $entry = trim($entry);
+
+            if ($entry === '') {
+                continue;
+            }
+
+            [$address, $prefix] = array_pad(explode('/', $entry, 2), 2, null);
+
+            if (! filter_var($address, FILTER_VALIDATE_IP)) {
+                return [];
+            }
+
+            $maximumPrefix = str_contains($address, ':') ? 128 : 32;
+
+            if ($prefix !== null && (! ctype_digit($prefix) || (int) $prefix < 1 || (int) $prefix > $maximumPrefix)) {
+                return [];
+            }
+
+            $addresses[] = $entry;
+        }
+
+        return $addresses;
     }
 }
