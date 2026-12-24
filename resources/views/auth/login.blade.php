@@ -47,7 +47,7 @@
                         <p id="credential-copy-status" class="mt-3 min-h-5 font-semibold text-blue-900" role="status" aria-live="polite"></p>
                         <button type="button" class="rounded-md border border-blue-300 bg-white px-3 py-2 font-semibold text-blue-800 hover:bg-blue-100 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2" data-fill-demo-credentials>デモ情報を入力</button>
                         <p class="mt-3 text-slate-600">共有端末では、コピーした認証情報の取り扱いに注意してください。</p>
-                        <p class="mt-3 text-slate-600">デモデータは毎日午前4時ごろ初期状態へ戻ります。</p>
+                        <p class="mt-3 text-slate-600">デモデータは管理者が必要に応じて初期化します。</p>
                     </section>
                 @endif
 

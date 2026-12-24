@@ -9,7 +9,7 @@
         <section class="mt-6 rounded-xl border border-red-300 bg-white p-6 shadow-sm" aria-labelledby="delete-confirmation-heading">
             <h1 id="delete-confirmation-heading" class="text-2xl font-bold">応募者を削除しますか？</h1>
             <p class="mt-4">「{{ $applicant->name }}」を削除します。</p>
-            <p class="mt-2 text-slate-700">削除後は画面から元に戻せません。デモデータは毎日午前4時ごろ初期状態へ戻ります。</p>
+            <p class="mt-2 text-slate-700">削除後は画面から元に戻せません。デモデータは管理者が必要に応じて初期化します。</p>
 
             <form method="POST" action="{{ route('applicants.destroy', $applicant) }}" class="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
                 @csrf
