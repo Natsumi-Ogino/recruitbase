@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use App\Providers\AppServiceProvider;
 use Database\Seeders\JobPositionSeeder;
 use Database\Seeders\StatusSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -40,6 +41,17 @@ class SecurityHeadersTest extends TestCase
 
         $response->assertOk();
         $this->assertSecurityHeaders($response);
+    }
+
+    public function test_production_login_form_uses_configured_https_origin(): void
+    {
+        $this->app->instance('env', 'production');
+        config(['app.url' => 'https://recruitbase.example', 'app.trusted_proxies' => '']);
+        $this->app->getProvider(AppServiceProvider::class)->boot();
+
+        $this->get('http://internal.example/login')
+            ->assertOk()
+            ->assertSee('action="https://recruitbase.example/login"', false);
     }
 
     public function test_web_redirect_has_safe_headers(): void
