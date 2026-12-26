@@ -7,10 +7,10 @@ ENV PORT=10000 \
     LOG_CHANNEL=stderr
 
 RUN docker-php-ext-install pdo_mysql \
-    && a2enmod rewrite \
+    && a2enmod rewrite remoteip \
     && sed -i 's/^Listen 80$/Listen ${PORT}/' /etc/apache2/ports.conf \
     && sed -i 's/<VirtualHost \*:80>/<VirtualHost *:${PORT}>/; s@DocumentRoot /var/www/html@DocumentRoot /var/www/html/public@' /etc/apache2/sites-available/000-default.conf \
-    && printf '%s\n' '<Directory /var/www/html/public>' '    AllowOverride None' '    Options +FollowSymLinks -Indexes' '    Include /var/www/html/public/.htaccess' '</Directory>' 'ServerTokens Prod' 'ServerSignature Off' > /etc/apache2/conf-available/recruitbase.conf \
+    && printf '%s\n' '<Directory /var/www/html/public>' '    AllowOverride None' '    Options +FollowSymLinks -Indexes' '    Include /var/www/html/public/.htaccess' '</Directory>' 'ServerTokens Prod' 'ServerSignature Off' 'RemoteIPHeader CF-Connecting-IP' 'RemoteIPTrustedProxy ::1' > /etc/apache2/conf-available/recruitbase.conf \
     && a2enconf recruitbase
 
 WORKDIR /var/www/html
