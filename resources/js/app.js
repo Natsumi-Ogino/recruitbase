@@ -52,6 +52,17 @@ if (applicantForm) {
     const interviewRequirement = applicantForm.querySelector('[data-interview-requirement]');
     const submitButton = applicantForm.querySelector('[data-submit-button]');
 
+    applicantForm.querySelectorAll('input[type="date"]').forEach((dateInput) => {
+        const updateDateAppearance = () => {
+            dateInput.toggleAttribute('data-date-empty', dateInput.value === '');
+        };
+
+        dateInput.addEventListener('input', updateDateAppearance);
+        dateInput.addEventListener('change', updateDateAppearance);
+        window.addEventListener('pageshow', updateDateAppearance);
+        updateDateAppearance();
+    });
+
     const updateInterviewRequirement = () => {
         const isInterviewScheduled = statusSelect.value === interviewField.dataset.interviewScheduledId;
 

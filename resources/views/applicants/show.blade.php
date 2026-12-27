@@ -22,6 +22,7 @@
     <div class="mt-6 grid gap-6 lg:grid-cols-2">
         <section class="rounded-xl border border-[#DCE4E8] bg-white p-5 shadow-sm" aria-labelledby="selection-heading">
             <h2 id="selection-heading" class="text-xl font-bold">選考情報を更新</h2>
+            <p class="mt-2 text-sm text-slate-600">入力内容は「更新する」を押すと保存されます。</p>
             @if ($applicant->status->code === 'interview_scheduled' && $applicant->interview_date?->isBefore(today()))
                 <div class="mt-4 rounded-lg border border-amber-300 bg-amber-50 p-4 text-amber-950" role="alert">
                     <p class="font-bold">選考状況の更新が必要です</p>

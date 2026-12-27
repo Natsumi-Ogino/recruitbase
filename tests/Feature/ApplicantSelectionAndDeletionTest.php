@@ -32,6 +32,26 @@ class ApplicantSelectionAndDeletionTest extends TestCase
         $this->assertDatabaseHas('applicants', ['id' => $applicant->id, 'deleted_at' => null]);
     }
 
+    public function test_date_inputs_preserve_empty_and_saved_values_across_applicant_forms(): void
+    {
+        $applicant = $this->applicant(['interview_date' => null]);
+        $dateInput = 'id="interview_date" name="interview_date" type="date" value="';
+
+        $this->asUser()->get(route('applicants.create'))->assertOk()
+            ->assertSeeHtml('id="application_date" name="application_date" type="date" value=""')
+            ->assertSeeHtml($dateInput.'"');
+        $this->get(route('applicants.edit', $applicant))->assertOk()->assertSeeHtml($dateInput.'"');
+        $this->get(route('applicants.show', $applicant))->assertOk()
+            ->assertSeeHtml($dateInput.'"')
+            ->assertSee('入力内容は「更新する」を押すと保存されます。');
+
+        $date = today()->addWeek()->toDateString();
+        $applicant->update(['interview_date' => $date]);
+
+        $this->get(route('applicants.edit', $applicant))->assertOk()->assertSeeHtml($dateInput.$date.'"');
+        $this->get(route('applicants.show', $applicant))->assertOk()->assertSeeHtml($dateInput.$date.'"');
+    }
+
     public function test_selection_update_changes_only_selection_fields_and_increments_version(): void
     {
         $applicant = $this->applicant();

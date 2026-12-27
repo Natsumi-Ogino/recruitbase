@@ -18,5 +18,17 @@ input[type='date'] {
 @supports (-webkit-touch-callout: none) {
     input[type='date'] {
         appearance: none;
+        padding-block: 0;
+    }
+
+    input[type='date']::-webkit-date-and-time-value {
+        min-height: calc(2.75rem - 2px);
+        line-height: calc(2.75rem - 2px);
+        margin: 0;
+        text-align: left;
+    }
+
+    input[type='date'][data-date-empty]::-webkit-date-and-time-value {
+        visibility: hidden;
     }
 }
