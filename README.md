@@ -280,7 +280,7 @@ cp .env.example .env
 
 ## 設計資料
 
-設計資料の一覧は[docs/design/README.md](docs/design/README.md)にまとめています。公開環境の運用方針は設計段階の[デプロイ・デモ運用設計](docs/design/11-deployment-and-demo-operations.md)、最新の公開状況と確認結果は本READMEに記載しています。
+設計資料の一覧は[docs/design/README.md](docs/design/README.md)にまとめています。公開環境の構成・確認結果・残課題は[デプロイ・デモ運用設計](docs/design/11-deployment-and-demo-operations.md)に記載しています。
 
 - [要件整理](docs/design/01-requirements.md)
 - [利用者・認証設計](docs/design/02-users-and-authentication.md)
