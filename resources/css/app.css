@@ -7,3 +7,16 @@
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
 }
+
+input[type='date'] {
+    display: block;
+    box-sizing: border-box;
+    min-width: 0;
+    max-width: 100%;
+}
+
+@supports (-webkit-touch-callout: none) {
+    input[type='date'] {
+        appearance: none;
+    }
+}
